@@ -86,6 +86,7 @@ jobs:
       sm_client_cert_file_b64: ${{ secrets.SM_CLIENT_CERT_FILE_B64 }}
       sm_client_cert_password: ${{ secrets.SM_CLIENT_CERT_PASSWORD }}
       sm_keypair_alias: ${{ secrets.SM_KEYPAIR_ALIAS }}
+      sm_gpg_keypair_id: ${{ secrets.SM_GPG_KEYPAIR_ID }}
       gh_ci_token: ${{ secrets.GH_CI_TOKEN }}
       packagecloud_token: ${{ secrets.PACKAGECLOUD_TOKEN }}
       aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
