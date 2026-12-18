@@ -1166,7 +1166,7 @@ function has_prepackaging_installation() {
 }
 
 function backup_prepackaging_configuration() {
-    cp -r "${CONFIG_DIRECTORY}" "${TMPDIR}/otelcol-sumo-configuration-backup"
+    cp -R "${CONFIG_DIRECTORY}" "${TMPDIR}/otelcol-sumo-configuration-backup"
 }
 
 function restore_prepackaging_configuration() {
@@ -1437,7 +1437,7 @@ if [[ "${OS_TYPE}" == "darwin" ]]; then
     launchctl load -w "${LAUNCHD_CONFIG}"
 
     echo "Waiting for otelcol to start"
-    while ! launchctl print system/otelcol-sumo | grep -q "state = running"; do
+    while ! grep -q "state = running" < <(launchctl print system/otelcol-sumo); do
         echo -n "  otelcol service "
         launchctl print system/otelcol-sumo | grep "state = "
         sleep 1
@@ -1445,7 +1445,7 @@ if [[ "${OS_TYPE}" == "darwin" ]]; then
     OTEL_EXITED_WITH_ERROR=false
     echo 'Checking otelcol status'
     for _ in {1..15}; do
-        if launchctl print system/otelcol-sumo | grep -q "last exit code = 1"; then
+        if grep -q "last exit code = 1" < <(launchctl print system/otelcol-sumo); then
             OTEL_EXITED_WITH_ERROR=true
             break;
         fi
