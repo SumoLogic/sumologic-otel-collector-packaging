@@ -15,6 +15,17 @@ set -euo pipefail
 
 package="${1:?usage: $0 PACKAGE_FILE}"
 
+# On failure, show what the smart-card daemon logged, since gpg only reports
+# "General error".
+dump_scd_log() {
+  echo "--- ssm-scd log (last 80 lines)" >&2
+  tail -n 80 "${HOME}/.signingmanager/logs/ssm-scd.log" >&2 \
+    || echo "no ssm-scd log found" >&2
+}
+trap dump_scd_log ERR
+
+export SM_LOG_LEVEL=TRACE
+
 for var in SM_HOST SM_API_KEY SM_CLIENT_CERT_FILE SM_CLIENT_CERT_PASSWORD \
   SM_GPG_KEYPAIR_ID SM_GPG_FINGERPRINT; do
   if [ -z "${!var:-}" ]; then
@@ -54,7 +65,10 @@ gpgconf --kill all
 # reach the key through the daemon.
 "${tools_dir}/smtools-linux-x64/smctl" gpg keyring download "${SM_GPG_KEYPAIR_ID}"
 gpg --list-keys "${SM_GPG_FINGERPRINT}"
-gpg --card-status > /dev/null
+gpg --card-status > /dev/null \
+  || echo "gpg --card-status failed, checking for key stubs anyway" >&2
+# This is what signing needs: gpg must know the key lives on the daemon.
+gpg --list-secret-keys "${SM_GPG_FINGERPRINT}" > /dev/null
 
 case "${package}" in
   *.rpm)
