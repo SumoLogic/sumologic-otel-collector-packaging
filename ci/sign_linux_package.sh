@@ -59,6 +59,13 @@ chmod 755 "${tools_dir}/ssm-scd" "${tools_dir}/smtools-linux-x64/smctl"
 mkdir -p "${HOME}/.gnupg"
 chmod 700 "${HOME}/.gnupg"
 echo "scdaemon-program ${tools_dir}/ssm-scd" > "${HOME}/.gnupg/gpg-agent.conf"
+
+# On systemd hosts gpg-agent is started by a user socket unit, which does not
+# inherit this shell's environment. Without the SM_* variables ssm-scd falls
+# back to the default host and has no credentials (401 "Invalid JWT/S token").
+systemctl --user import-environment \
+  SM_HOST SM_API_KEY SM_CLIENT_CERT_FILE SM_CLIENT_CERT_PASSWORD SM_LOG_LEVEL \
+  || echo "systemctl --user import-environment failed, continuing" >&2
 gpgconf --kill all
 
 # Fetch the public key and key stubs for the keypair, and make sure gpg can
