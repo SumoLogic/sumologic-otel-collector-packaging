@@ -39,6 +39,11 @@ if [ ! -f "${package}" ]; then
   exit 1
 fi
 
+# The package is built in a Docker container running as root, so it and its
+# directory are not writable by the runner user. rpmsign and debsigs rewrite
+# the file through a temporary file in the same directory.
+sudo chown "$(id -u):$(id -g)" "${package}" "$(dirname "${package}")"
+
 tools_dir="$(mktemp -d)"
 download_url="https://one.digicert.com/signingmanager/api-ui/v1/releases"
 
